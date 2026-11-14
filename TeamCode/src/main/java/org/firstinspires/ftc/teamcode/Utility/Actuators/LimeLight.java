@@ -5,28 +5,31 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.ejml.simple.SimpleMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Limelight 3A AprilTag helper for FTC.
- *
- * Distance is measured from the camera to the AprilTag,
- * not from the robot's center to the AprilTag.
- */
 public class LimeLight {
     private final Limelight3A limelight;
     private LLResult latestResult;
     private List<LLResultTypes.FiducialResult> detectedTags =
             Collections.emptyList();
-    private static final double METERS_TO_INCHES = 5000.00/127.00;
 
+//    private final SimpleMatrix CAM_TO_BOT;
+    private final double METERS_TO_INCHES = 5000.00/127.00;
     public LimeLight(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "Apr");
         setPipeline(0);
+//      CAM_TO_BOT = new SimpleMatrix(6, 1);
+        // x-position (in)
+        // y-position (in)
+        // heading (rad)
+        // long. velocity (in/s)
+        // lat. velocity (in/s)
+        // turning rate (rad/s)
     }
 
     /**

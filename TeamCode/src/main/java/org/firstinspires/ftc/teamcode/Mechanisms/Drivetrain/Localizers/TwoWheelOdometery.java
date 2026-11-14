@@ -22,14 +22,13 @@
 
 package org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Localizers;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.ejml.simple.SimpleMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Utils;
 
@@ -56,10 +55,7 @@ public class TwoWheelOdometery {
     }
 
     public SimpleMatrix calculate() {
-        TelemetryPacket packet = new TelemetryPacket();
         odo.update();
-
-        FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         SimpleMatrix globalRelativeTVelocities = new SimpleMatrix(
                 new double[][]{
@@ -74,10 +70,11 @@ public class TwoWheelOdometery {
                 odo.getHeading(AngleUnit.RADIANS)
         );
 
+        Pose2D position = odo.getPosition();
         return new SimpleMatrix(
                 new double[][]{
-                        new double[]{odo.getPosition().getX(DistanceUnit.INCH)},
-                        new double[]{odo.getPosition().getY(DistanceUnit.INCH)},
+                        new double[]{position.getX(DistanceUnit.INCH)},
+                        new double[]{position.getY(DistanceUnit.INCH)},
                         new double[]{odo.getHeading(UnnormalizedAngleUnit.RADIANS)},
                         new double[]{robotRelativeVelocities.get(0, 0)},
                         new double[]{robotRelativeVelocities.get(1, 0)},

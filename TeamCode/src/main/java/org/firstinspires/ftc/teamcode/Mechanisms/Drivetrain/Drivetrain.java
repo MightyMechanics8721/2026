@@ -50,6 +50,7 @@ public class Drivetrain {
     public static ThresholdParameters THRESHOLD_PARAMETERS = new ThresholdParameters();
     public static DebuggingParameters DEBUGGING_PARAMETERS = new DebuggingParameters();
     public final TwoWheelOdometery twoWheelOdo;
+    private final List<LynxModule> allHubs;
     public final DcMotorAdvanced motorLeftFront;
     public final DcMotorAdvanced motorLeftBack;
     public final DcMotorAdvanced motorRightBack;
@@ -75,9 +76,9 @@ public class Drivetrain {
      * to which name
      */
     public Drivetrain(HardwareMap hardwareMap) {
-        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
+        allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
             current = hub.getCurrent(CurrentUnit.MILLIAMPS);
         }
 
@@ -165,7 +166,6 @@ public class Drivetrain {
         this.twoWheelOdo.odo.setHeading(heading, AngleUnit.DEGREES);
 
         this.localize();
-        this.updateTelemetry();
     }
 
     public void localize() {
@@ -215,11 +215,9 @@ public class Drivetrain {
         );
         this.shootWhileMovingPose = shootWhileMovingPose;
     }
-
-
-    private void updateTelemetry() {
-        Canvas canvas = packet.fieldOverlay();
-        Drawing.drawRobot(state, canvas, "black");
+    public void updateTelemetry(TelemetryPacket packet) {
+        this.packet = packet;
+        Drawing.drawRobot(state, packet.fieldOverlay(), "black");
         if (!DEBUGGING_PARAMETERS.printTelemetry) return;
 
         this.packet.put("x pos (in)", this.state.get(0, 0));
@@ -241,7 +239,6 @@ public class Drivetrain {
     private double stoppingAngle(double angularVelocity) {
         return 0.0658 * angularVelocity + 0.00522 * angularVelocity * angularVelocity;
     }
-
     private SimpleMatrix computeStoppingDistance() {
         SimpleMatrix stopDistance = new SimpleMatrix(
                 new double[][]{
@@ -260,19 +257,12 @@ public class Drivetrain {
                         }
                 }
         );
-
         SimpleMatrix stopDistanceGlobal = Utils.rotateBodyToGlobal(
                 stopDistance, this.state.get(
                         2,
                         0
                 )
         );
-
-        //        this.packet.put("rel. x drift (in)", stopDistance.get(0, 0));
-        //        this.packet.put("rel. y drift (in)", stopDistance.get(1, 0));
-        //        this.packet.put("rel. heading drift (deg)", Math.toDegrees(stopDistance.get(2,
-        //        0)));
-
         return stopDistanceGlobal;
     }
 
@@ -287,11 +277,6 @@ public class Drivetrain {
         double powerLeftBack = powers.get(1, 0);
         double powerRightBack = powers.get(2, 0);
         double powerRightFront = powers.get(3, 0);
-
-        //        this.packet.put("front-left pow.", powerLeftFront);
-        //        this.packet.put("front-right pow.", powerRightFront);
-        //        this.packet.put("back-left pow.", powerLeftBack);
-        //        this.packet.put("back-right pow.", powerRightBack);
 
         motorLeftFront.setPower(powerLeftFront);
         motorLeftBack.setPower(powerLeftBack);
@@ -324,15 +309,11 @@ public class Drivetrain {
                 desiredPos[0],
                 desiredPos[1]
         );
-        //        this.packet.put("dist. to goal/final point (in)", distanceToGoal);
-        //        this.packet.put("dist. thresh (in)", distanceThreshold);
         return Math.abs(distanceToGoal) <= Math.abs(distanceThreshold);
     }
 
     private boolean inHeadingThreshold(double heading, double angleThreshold) {
         double headingError = Utils.angleWrap(heading - this.state.get(2, 0));
-        //        this.packet.put("heading error (deg)", Math.toDegrees(headingError));
-        //        this.packet.put("angle thresh (deg)", Math.toDegrees(angleThreshold));
         return Math.abs(headingError) <= Math.abs(angleThreshold);
     }
 
@@ -347,7 +328,7 @@ public class Drivetrain {
         );
     }
 
-    private boolean goToPoseFunction(
+    public boolean goToPoseFunction(
             SimpleMatrix desiredPose,
             double distanceThreshold,
             double angleThreshold,
@@ -360,41 +341,20 @@ public class Drivetrain {
         );
         if (readyToStop) {
             setPower(this.stopMatrix);
-            //            this.packet.addLine("pose control: robot within thresh.");
             return false;
         }
-
         Canvas canvas = this.packet.fieldOverlay();
-
         double[] desiredPosition = {desiredPose.get(0, 0), desiredPose.get(1, 0)};
-        //        this.packet.put("target x pos (in)", desiredPose.get(0, 0));
-        //        this.packet.put("target y pos (in)", desiredPose.get(1, 0));
-        //        this.packet.put("target heading (deg)", Math.toDegrees(desiredPose.get(2, 0)));
         Drawing.drawCircle(desiredPosition, canvas, distanceThreshold, "green", false);
-
         SimpleMatrix pose = state.extractMatrix(0, 3, 0, 1);
         if (useStoppingDistance) {
             pose = this.driftedPose;
-            //            this.packet.addLine("pose control: drift used");
             Drawing.drawRobot(this.driftedPose, canvas, "blue");
         }
-
         SimpleMatrix targetTwist = this.poseController.calculate(pose, desiredPose);
-        //        packet.put("target long. vel. (in/s)", targetTwist.get(0, 0));
-        //        packet.put("target lat. vel. (in/s)", targetTwist.get(1, 0));
-        //        packet.put("target yaw rate (deg/s)", Math.toDegrees(targetTwist.get(2, 0)));
-
         SimpleMatrix wheelSpeeds = this.mecanumKinematicModel.inverseKinematics(targetTwist);
-
-        //        packet.put("target long. vel. (in/s)", targetTwist.get(0, 0));
-        //        packet.put("target lat. vel. (in/s)", targetTwist.get(1, 0));
-        //        packet.put("target yaw rate (deg/s)", Math.toDegrees(targetTwist.get(2, 0)));
-
         SimpleMatrix wheelAccelerations = new SimpleMatrix(4, 1);
-
         this.setWheelSpeedAcceleration(wheelSpeeds, wheelAccelerations);
-
-
         return true;
     }
 
@@ -409,44 +369,8 @@ public class Drivetrain {
 
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                drivetrain.setTelemetry(packet);
                 drivetrain.localize();
-                drivetrain.updateTelemetry();
-
-                return drivetrain.goToPoseFunction(
-                        desiredPose, distanceThreshold,
-                        angleThreshold,
-                        useStoppingDistance
-                );
-            }
-        };
-
-    }
-
-    public Action goToPoseTimed(
-            SimpleMatrix desiredPose,
-            double distanceThreshold,
-            double angleThreshold,
-            boolean useStoppingDistance, double seconds
-    ) {
-        Drivetrain drivetrain = this;
-        return new Action() {
-            private double time = -1;
-            private ElapsedTime timer = new ElapsedTime();
-
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (time >= seconds) {
-                    drivetrain.setPower(stopMatrix);
-                    return false;
-                }
-                if (time < 0) {
-                    timer.reset();
-                }
-                time = timer.seconds();
-                drivetrain.setTelemetry(packet);
-                drivetrain.localize();
-                drivetrain.updateTelemetry();
+                drivetrain.updateTelemetry(packet);
 
                 return drivetrain.goToPoseFunction(
                         desiredPose, distanceThreshold,
@@ -463,26 +387,19 @@ public class Drivetrain {
             , boolean useStoppingDistance
     ) {
         Canvas canvas = this.packet.fieldOverlay();
-
         Drawing.drawPath(path.getWaypoints(), canvas, "red");
-
         if (this.inPositionThreshold(path.getFinalPoint(), FOLLOWER_CONSTANTS.headingLookahead)) {
-            //            packet.addLine("follower: pose control");
-
             SimpleMatrix desiredPose = makePoseVector(
                     path.getFinalPoint()[0], path.getFinalPoint()[1],
                     Math.toDegrees(path.finalHeading)
             );
-
             boolean isRunning = this.goToPoseFunction(
                     desiredPose, distanceThreshold, angleThreshold,
                     useStoppingDistance
             );
-
             if (!isRunning) {
                 this.geometricController.resetLookAhead();
             }
-
             return isRunning;
         }
 
@@ -492,10 +409,8 @@ public class Drivetrain {
         Drawing.drawCircle(position, canvas, FOLLOWER_CONSTANTS.positionLookahead, "purple", false);
         Drawing.drawCircle(position, canvas, FOLLOWER_CONSTANTS.headingLookahead, "orange", false);
 
-        //        packet.addLine("follower: pure pursuit");
         if (useStoppingDistance) {
             pose = this.driftedPose;
-            //            packet.addLine("follower: drift used");
             Drawing.drawRobot(this.driftedPose, canvas, "blue");
         }
 
@@ -518,144 +433,14 @@ public class Drivetrain {
                 / wheelSpeeds.elementMaxAbs();
 
         wheelSpeeds = wheelSpeeds.scale(maxScale);
-
         SimpleMatrix wheelAccelerations = new SimpleMatrix(4, 1);
-
         setWheelSpeedAcceleration(wheelSpeeds, wheelAccelerations);
-
         double[] desiredPosition = {desiredPose.get(0, 0), desiredPose.get(1, 0)};
         Drawing.drawPoint(desiredPosition, canvas, "green");
 
         return true;
     }
 
-
-    private boolean followPathFunction(
-            Path path, double distanceThreshold, double angleThreshold
-    ) {
-        Canvas canvas = this.packet.fieldOverlay();
-
-        Drawing.drawPath(path.getWaypoints(), canvas, "red");
-
-        if (this.inPositionThreshold(path.getFinalPoint(), FOLLOWER_CONSTANTS.headingLookahead)) {
-            //            packet.addLine("follower: pose control");
-
-            SimpleMatrix desiredPose = makePoseVector(
-                    path.getFinalPoint()[0], path.getFinalPoint()[1],
-                    Math.toDegrees(path.finalHeading)
-            );
-
-            boolean isRunning = this.goToPoseFunction(
-                    desiredPose, distanceThreshold, angleThreshold, true
-            );
-
-            if (!isRunning) {
-                this.geometricController.resetLookAhead();
-            }
-
-            return isRunning;
-        }
-
-        double[] position = {state.get(0, 0), state.get(1, 0)};
-        SimpleMatrix pose = state.extractMatrix(0, 3, 0, 1);
-
-        Drawing.drawCircle(position, canvas, FOLLOWER_CONSTANTS.positionLookahead, "purple", false);
-        Drawing.drawCircle(position, canvas, FOLLOWER_CONSTANTS.headingLookahead, "orange", false);
-
-        //        packet.addLine("follower: pure pursuit");
-
-            pose = this.driftedPose;
-            //            packet.addLine("follower: drift used");
-            Drawing.drawRobot(this.driftedPose, canvas, "blue");
-
-
-        // TODO: try with drift pose too
-        SimpleMatrix desiredPose = this.geometricController.calculate(
-                state.extractMatrix(
-                        0,
-                        3,
-                        0,
-                        1
-                ), path
-        );
-        SimpleMatrix wheelSpeeds
-                = mecanumKinematicModel.inverseKinematics(followController.calculate(
-                pose,
-                desiredPose
-        ));
-
-        double maxScale = (9999 / MECHANICAL_PARAMETERS.wheelRadius)
-                / wheelSpeeds.elementMaxAbs();
-
-        wheelSpeeds = wheelSpeeds.scale(maxScale);
-
-        SimpleMatrix wheelAccelerations = new SimpleMatrix(4, 1);
-
-        setWheelSpeedAcceleration(wheelSpeeds, wheelAccelerations);
-
-        double[] desiredPosition = {desiredPose.get(0, 0), desiredPose.get(1, 0)};
-        Drawing.drawPoint(desiredPosition, canvas, "green");
-
-        return true;
-    }
-
-    /**
-     * @param path
-     * @param maxSpeed ~120
-     * @param distanceThreshold INCHES
-     * @param angleThreshold RADIANS
-     * @param useStoppingDistance
-     *
-     * @return
-     */
-
-    /**
-     * @param path
-     * @param maxSpeed ~120
-     * @param distanceThreshold INCHES
-     * @param angleThreshold RADIANS
-     * @param useStoppingDistance
-     *
-     * @return
-     */
-    public Action followPathTimed(
-            Path path,
-            double seconds,
-            double distanceThreshold,
-            double angleThreshold,
-            double maxSpeed,
-            boolean useStoppingDistance
-    ) {
-        Drivetrain drivetrain = this;
-        return new Action() {
-            private double time = -1;
-            private ElapsedTime timer = new ElapsedTime();
-
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (time >= seconds) {
-                    drivetrain.setPower(stopMatrix);
-                    return false;
-                }
-                if (time < 0) {
-                    timer.reset();
-                }
-                time = timer.seconds();
-                drivetrain.setTelemetry(packet);
-                drivetrain.localize();
-                drivetrain.updateTelemetry();
-
-                return (drivetrain.followPathFunction(
-                        path,
-                        maxSpeed,
-                        distanceThreshold,
-                        angleThreshold,
-                        useStoppingDistance
-                ));
-            }
-        };
-
-    }
 
     /**
      * Stops the Motors of the drivetrain immediately.
@@ -698,10 +483,16 @@ public class Drivetrain {
     }
 
 
-    public void setTelemetry(TelemetryPacket packet) {
-        this.packet = packet;
-        this.geometricController.setTelemetry(packet);
+    /**
+     * Bulk caching is MANUAL, so this has to be called once at the start of every loop,
+     * otherwise motor encoder/velocity reads stay stale.
+     */
+    public void clearBulkCache() {
+        for (LynxModule hub : allHubs) {
+            hub.clearBulkCache();
+        }
     }
+
 
     public static class PoseConstants {
         public PIDConstants xPIDConstants = new PIDConstants(4.5, 0, 0);
@@ -739,17 +530,14 @@ public class Drivetrain {
         /**
          * Set to true to enable telemetry printouts, false to disable
          */
-        public boolean printTelemetry = true;
-        public boolean autonActOnControl = true;
+        public boolean printTelemetry = false;
     }
 
 
     public static class ThresholdParameters {
         public double maxVoltage = 12.5; // (V)
         public double acceptablePowerDifference = 0.0001;
-        public double distanceThreshold = 1.0;
-        public double angleThreshold = Math.toRadians(2.5);
-        public boolean useStoppingDistance = true;
+
         public double compensationFactor = 0;
         public double compensationFactorTheta = 0.12;
     }

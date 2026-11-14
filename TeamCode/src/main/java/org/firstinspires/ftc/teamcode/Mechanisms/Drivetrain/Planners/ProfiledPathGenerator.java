@@ -29,10 +29,6 @@ public class ProfiledPathGenerator {
         b.insertIntoThis((4 * n - 4) + 4 * n, 0, bAdd);
         // Solve the system of equations
         SimpleMatrix x = A.invert().mult(b);
-        System.out.println(A.getNumRows());
-        System.out.println(A.getNumCols());
-        System.out.println(b.getNumRows());
-        System.out.println(b.getNumCols());
         // solve with large A and b
         // discretize the path
         // return the discretized path

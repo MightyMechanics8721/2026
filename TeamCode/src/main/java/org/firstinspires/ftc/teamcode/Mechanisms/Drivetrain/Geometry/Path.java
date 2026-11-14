@@ -36,7 +36,7 @@ public class Path {
     ) {
         this.waypoints = waypoints;
         //this.motionProfile = motionProfile;
-        this.finalHeading = Math.toDegrees(finalHeading);
+        this.finalHeading = Math.toRadians(finalHeading);
         this.reverse = reverse;
         this.useStaticHeading = useStaticHeading;
         this.finalPoint = (double[]) Arrays.stream(waypoints).toArray()[waypoints.length - 1];
@@ -48,7 +48,7 @@ public class Path {
             double finalHeading
     ) {
         this.waypoints = waypoints;
-        this.finalHeading = Math.toDegrees(finalHeading);
+        this.finalHeading = Math.toRadians(finalHeading);
         this.reverse = false;
         this.useStaticHeading = false;
         this.finalPoint = (double[]) Arrays.stream(waypoints).toArray()[waypoints.length - 1];

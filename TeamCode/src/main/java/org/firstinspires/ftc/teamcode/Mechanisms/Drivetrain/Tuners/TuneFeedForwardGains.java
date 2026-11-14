@@ -1,4 +1,4 @@
-//package org.firstinspires.ftc.teamcode.Drivetrain.Tuners;
+//package org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Tuners;
 //
 //import com.acmerobotics.dashboard.FtcDashboard;
 //import com.acmerobotics.dashboard.config.Config;
@@ -8,10 +8,10 @@
 //import com.qualcomm.robotcore.util.ElapsedTime;
 //
 //import org.ejml.simple.SimpleMatrix;
-//import org.firstinspires.ftc.teamcode.Hardware.Sensors.Battery;
-//import org.firstinspires.ftc.teamcode.Drivetrain.Drivetrain;
-//import org.firstinspires.ftc.teamcode.Drivetrain.Models.MecanumKinematicModel;
-//import org.firstinspires.ftc.teamcode.Mechanisms.Utils.Planners.MotionProfile;
+//import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
+//import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Models.MecanumKinematicModel;
+//import org.firstinspires.ftc.teamcode.Utility.Sensors.Battery;
+//import org.firstinspires.ftc.teamcode.Utility.Utils.Planners.MotionProfile;
 //
 //@Config
 //@Autonomous(name = "Tune Feed Forward", group = "Autonomous")
@@ -19,23 +19,14 @@
 //    public static double maxAcceleration = 50.0;
 //    public static double maxVelocity = 60;
 //    public static double maxDistance = 84;
-//    FtcDashboard dashboard;
-//    TelemetryPacket packet;
-//    Drivetrain drivetrain;
-//    MecanumKinematicModel mecanumKinematicModel;
 //
 //    @Override
 //    public void runOpMode() {
 //        Battery.initialize(hardwareMap);
-//        Drivetrain.initialize(hardwareMap);
-//        drivetrain = Drivetrain.getInstance();
-//        mecanumKinematicModel = new MecanumKinematicModel(Drivetrain.MECHANICAL_PARAMETERS);
-//
-//        packet = new TelemetryPacket();
-//        drivetrain.setTelemetry(packet);
-//        dashboard = FtcDashboard.getInstance();
+//        Drivetrain drivetrain = new Drivetrain(hardwareMap);
+//        MecanumKinematicModel mecanumKinematicModel = new MecanumKinematicModel(Drivetrain.MECHANICAL_PARAMETERS);
+//        FtcDashboard dashboard = FtcDashboard.getInstance();
 //        telemetry = dashboard.getTelemetry();
-//
 //        ElapsedTime looptime = new ElapsedTime();
 //        ElapsedTime lapTime = new ElapsedTime();
 //        MotionProfile motionProfile = new MotionProfile(
@@ -75,16 +66,13 @@
 //        telemetry.addData("Robot velocity ", 0);
 //        telemetry.addData("Target velocity ", 0);
 //        telemetry.addLine("State " + 0);
-//        /*packet.fieldOverlay();
-//        dashboard.sendTelemetryPacket(packet);*/
 //        telemetry.update();
+//
 //        waitForStart();
+//
 //        looptime.reset();
 //        lapTime.reset();
 //        while (opModeIsActive()) {
-//            // Check if reset is necessary
-//
-//
 //            drivetrain.localize();
 //            if (reverse) {
 //                velocity = reverseMotionProfile.getVelocity(lapTime.seconds());
@@ -95,7 +83,6 @@
 //                        mecanumKinematicModel.inverseKinematics(accelerations)
 //                );
 //            } else {
-//
 //                velocity = motionProfile.getVelocity(lapTime.seconds());
 //                speeds.set(0, 0, velocity);
 //                accelerations.set(0, 0, motionProfile.getAcceleration(lapTime.seconds()));
@@ -103,7 +90,6 @@
 //                        mecanumKinematicModel.inverseKinematics(speeds),
 //                        mecanumKinematicModel.inverseKinematics(accelerations)
 //                );
-//
 //            }
 //            looptime.reset();
 //            telemetry.addData("Robot velocity ", drivetrain.state.get(3, 0));
@@ -118,12 +104,6 @@
 //                    motionProfile.getPosition(lapTime.seconds())
 //            );
 //            telemetry.addData("Distance ", motionProfile.getDistance());
-//            /*packet.fieldOverlay()
-//                    .setRotation(drivetrain.state.get(2,0))
-//                    .setFill("blue")
-//                    .fillRect(drivetrain.state.get(0,0), drivetrain.state.get(1,0), 15, 15);
-//            dashboard.sendTelemetryPacket(packet);
-//            */
 //            telemetry.update();
 //            if (lapTime.seconds() > deltaT) {
 //                reverse = !reverse;
