@@ -509,10 +509,13 @@ public class Drivetrain {
     }
 
     public static class FFConstantsController {
-        public FFConstants lf = new FFConstants(0.0105, 0.124, 0.0165);
-        public FFConstants lb = new FFConstants(0.0105, 0.124, 0.0165);
-        public FFConstants rb = new FFConstants(0.0105, 0.124, 0.0165);
-        public FFConstants rf = new FFConstants(0.0105, 0.124, 0.0165);
+        private double kA = 0.0105;
+        private double kV = 0.124;
+        private double kS = 0.0165;
+        public FFConstants lf = new FFConstants(kA, kV, kS);
+        public FFConstants lb = new FFConstants(kA, kV, kS);
+        public FFConstants rb = new FFConstants(kA, kV, kS);
+        public FFConstants rf = new FFConstants(kA, kV, kS);
     }
 
     public static class MechanicalParameters {

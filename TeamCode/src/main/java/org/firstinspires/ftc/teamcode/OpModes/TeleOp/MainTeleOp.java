@@ -39,7 +39,7 @@ public class MainTeleOp extends LinearOpMode {
             if (gamepad1.cross) {
                 robot.driveToPose(targetX, targetY * side, 0, 1, 1);
                 robot.setShooterVelocity(Robot.shooterVelocity);
-            } else if (gamepad1.square) {
+            } else if (gamepad1.circle) {
                 robot.driveToPose(-targetX, targetY * side, 180, 1, 1);
                 robot.setShooterVelocity(Robot.shooterVelocity);
 
@@ -50,28 +50,27 @@ public class MainTeleOp extends LinearOpMode {
 
                 if (gamepad1.right_trigger > 0.15) {
                     robot.setShooterVelocity(Robot.shooterVelocity);
-                    robot.openHS();
                 } else if (gamepad2.right_trigger > 0.15) {
                     robot.setShooterVelocity(Robot.shooterVelocity);
-                    robot.openHS();
                 } else {
-                    robot.setShooterVelocity(Robot.shooterVelocity/4);
-                    robot.closeHS();
+                    robot.stopShooter();
                 }
             }
 
             //TODO ----- TRANSFER -----
 
-            if (gamepad1.right_bumper) {
-                robot.setTransferPower(-Robot.transferSpeed);
-            } else {
+            if(gamepad2.left_bumper) {
+                robot.setTransferPower(Robot.transferSpeedShoot);
+            } else if (gamepad1.right_bumper){
+                robot.setTransferPower(-robot.transferSpeed);
+            } else{
                 if (gamepad1.left_trigger > 0.15) {
-                    robot.setIndexerPower(Robot.transferSpeed);
+                    robot.setIndexerPower(robot.transferSpeed);
                 } else {
                     robot.setIndexerPower(0);
                 }
                 if (gamepad1.left_bumper) {
-                    robot.setIntakePower(Robot.transferSpeed);
+                    robot.setIntakePower(robot.transferSpeed);
                 } else {
                     robot.setIntakePower(0);
                 }
@@ -83,7 +82,6 @@ public class MainTeleOp extends LinearOpMode {
             packet.put("Target Velocity", Robot.shooterVelocity);
 
             dashboard.sendTelemetryPacket(packet);
-            telemetry.update();
         }
         }
     }

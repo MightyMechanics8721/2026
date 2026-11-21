@@ -51,8 +51,6 @@ public class DcMotorAdvanced {
             if (this.maxVoltage != Double.POSITIVE_INFINITY) {
                 double batteryVoltage = Battery.getInstance().getVoltage();
 
-                // NOTE: might want to clip the power between (-1 and 1).
-                // Maybe for shooter - @kevin.
                 if (this.clipBeforeBatteryCompensation) {
                     power = clamp(power, -1.0, 1.0);
                 }

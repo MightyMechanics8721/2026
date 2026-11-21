@@ -27,9 +27,10 @@ public class Robot {
     public final Drivetrain drivetrain;
     private final Hardstop hardstop;
     Battery battery;
-    public static double transferSpeed = 1;
+    public double transferSpeed = 1;
+    public static double transferSpeedShoot = 0.3;
     public final double shootTime = 1;
-    public static double shooterVelocity = 215;
+    public static double shooterVelocity = 220;
     public final double shooterTolerance = 0.05;
     public final double spinUpTimeout = 1.5;
     public final double maxSpeed = 10000;
@@ -50,9 +51,9 @@ public class Robot {
 
     public void setShooterVelocity(double velocity) {
         shooterMotors.setVelocityShooter(velocity);
-//        if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
-//            hardstop.openHardStop();
-//        }
+        if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
+            hardstop.openHardStop();
+        }
     }
 
     public void openHS(){

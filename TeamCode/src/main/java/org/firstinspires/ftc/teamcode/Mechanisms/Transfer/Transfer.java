@@ -18,10 +18,10 @@ public class Transfer {
      */
     public Transfer(HardwareMap hardwareMap) {
         this.intake = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "i1")
+                hardwareMap.get(DcMotorEx.class, "i1"), 12.5, 0.01
         );
         this.indexer = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "i2")
+                hardwareMap.get(DcMotorEx.class, "i2"), 12.5, 0.01
         );
         this.intake.setDirection(DcMotorSimple.Direction.REVERSE);
         this.indexer.setDirection(DcMotorSimple.Direction.FORWARD);
