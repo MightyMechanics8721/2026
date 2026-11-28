@@ -5,11 +5,13 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Collector.Collector;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
 import org.firstinspires.ftc.teamcode.Mechanisms.HardStop.Hardstop;
@@ -26,14 +28,20 @@ public class Robot {
 
     public final Drivetrain drivetrain;
     private final Hardstop hardstop;
+    private final Collector collector;
     Battery battery;
     public double transferSpeed = 1;
+    private boolean shoot = false;
+
     public static double transferSpeedShoot = 0.3;
-    public final double shootTime = 1;
-    public static double shooterVelocity = 220;
+    public final double shootTime = 2;
+    public static double shootTimeBurst = 0.5;
+    public static double shooterVelocity = 215;
     public final double shooterTolerance = 0.05;
     public final double spinUpTimeout = 1.5;
-    public final double maxSpeed = 10000;
+    public static double maxSpeed = 24;
+    public static double revTime = 2;
+    public static double autonTransferSpeed = 0.375;
     public Robot(HardwareMap hardwareMap) {
         Battery.initialize(hardwareMap);
         battery = Battery.getInstance();
@@ -41,6 +49,32 @@ public class Robot {
         transfer = new Transfer(hardwareMap);
         drivetrain = new Drivetrain(hardwareMap);
         hardstop = new Hardstop(hardwareMap);
+        collector = new Collector(hardwareMap);
+    }
+    public void collectorUp(){
+        collector.upCollector();
+    }
+    public void collectorDown(){
+        collector.downCollector();
+    }
+
+    public Action collectorUpAuton(){
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                collector.upCollector();
+                return false;
+            }
+        };
+    }
+    public Action collectorDownAuton(){
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                collector.downCollector();
+                return false;
+            }
+        };
     }
     public void driveToPose(double x, double y, double heading,
                             double distanceThreshold, double angleThreshold) {
@@ -53,17 +87,38 @@ public class Robot {
         shooterMotors.setVelocityShooter(velocity);
         if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
             hardstop.openHardStop();
+            shoot = true;
+        } else{
+            shoot = false;
         }
     }
+    public Action setShooterVelocityAction(double velocity){
+       return new Action() {
+           @Override
+           public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+               shooterMotors.setVelocityShooter(velocity);
+               if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
+                   hardstop.openHardStop();
+                  return false;
+               } else{
+                   hardstop.closeHardStop();
+                   return true;
+               }
 
+           }
+       };
+    }
     public void openHS(){
         hardstop.openHardStop();
     }
     public void closeHS(){
         hardstop.closeHardStop();
     }
+    public boolean getShoot(){
+        return shoot;
+    }
     public void stopShooter() {
-        hardstop.setHardStop(hardstop.close);
+        hardstop.closeHardStop();
         shooterMotors.stopShooter();
     }
 
@@ -87,6 +142,7 @@ public class Robot {
         return new Action() {
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
+                shooterMotors.setVelocityShooter(shooterVelocity);
                 drivetrain.clearBulkCache();
                 boolean running = action.run(packet);
                 savePose();
@@ -106,6 +162,15 @@ public class Robot {
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
                 transfer.setTransferPower(p1, p1);
+                return false;
+            }
+        };
+    }
+    public Action setTransfer(double p1, double p2) {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                transfer.setTransferPower(p1, p2);
                 return false;
             }
         };
@@ -132,7 +197,7 @@ public class Robot {
         return new Action() {
             @Override
             public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-                hardstop.setHardStop(hardstop.close);
+                hardstop.closeHardStop();
                 shooterMotors.stopShooter();
                 return false;
             }
@@ -223,6 +288,32 @@ public class Robot {
         };
     }
 
+    public Action intakePathTimedWAIT(Path path,
+                                  double seconds,
+                                  double distanceThreshold,
+                                  double angleThreshold,
+                                  double maxSpeed, boolean useStoppingDistance, double intakePower){
+        return new Action() {
+            private ElapsedTime timer = null;
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                if(timer == null){
+                    timer = new ElapsedTime();
+                }
+                drivetrain.updateTelemetry(telemetryPacket);
+                drivetrain.localize();
+                transfer.setTransferPower(intakePower, intakePower);
+                drivetrain.followPathFunction(path, maxSpeed, distanceThreshold, Math.toRadians(angleThreshold), useStoppingDistance);
+
+                if(timer.seconds() > seconds){
+                    transfer.setTransferPower(0, 0);
+                    drivetrain.stopMotors().run(telemetryPacket);
+                    return false;
+                }
+                return true;
+            }
+        };
+    }
     public Action shooterSpeedTimed(double velocity, double tolerance, double seconds){
         return new Action() {
             private ElapsedTime timer = null;
@@ -266,4 +357,25 @@ public class Robot {
                new SleepAction(time),
                stopTransfer());
     }
+    public SequentialAction shootAuton(){
+        return new SequentialAction(
+                    setTransfer(autonTransferSpeed),
+                    new SleepAction(shootTime),
+                    stopTransfer());
+    }
+    public SequentialAction shootFinal(){
+        return new SequentialAction(
+                openHardStop(),
+                shootAuton(),
+                stopShooterMotors(),
+                closeHardStop()
+        );
+    }
+    public SequentialAction intakeInPlace(double s){
+        return new SequentialAction(
+                setTransfer(1),
+                new SleepAction(s)
+        );
+    }
+
 }

@@ -18,7 +18,7 @@ public class ShooterMotors {
     public final PID velocityPidController;
     public final FeedForward velocityFeedForwardController;
     public static FFConstants ffConstants = new FFConstants(0, 0.00215, 0);
-    public static PIDConstants pidConstants = new PIDConstants(0.0325, 0, 0);
+    public static PIDConstants pidConstants = new PIDConstants(0.0135, 0, 0);
     private final Encoder encoder;
 
     /**
@@ -27,12 +27,12 @@ public class ShooterMotors {
      */
     public ShooterMotors(HardwareMap hardwareMap) {
         this.shooterMotor1 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f1")
+                hardwareMap.get(DcMotorEx.class, "f1"), 12.5, 0.00001
         );
 
 
         this.shooterMotor2 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f2")
+                hardwareMap.get(DcMotorEx.class, "f2"), 12.5, 0.00001
         );
         this.velocityPidController = new PID(
                 pidConstants,

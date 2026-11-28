@@ -28,7 +28,7 @@
 //            robot.drivetrain.clearBulkCache();
 //
 //            //TODO ----- DRIVETRAIN ------
-//                run.put("DRIVETRAIN", robot.drivetrain.manualControl(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+//                run.put("DRIVETRAIN", robot.manualControl(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x));
 //
 //
 //

@@ -37,7 +37,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 @Config
 public class TwoWheelOdometery {
 
-    public static double xOffset = 155; //MM
+    public static double xOffset = -155; //MM
     public static double yOffset = 43.13; //MM
     public GoBildaPinpointDriver odo;
     HardwareMap hardwareMap;
@@ -49,7 +49,7 @@ public class TwoWheelOdometery {
         this.odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         this.odo.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD
+                GoBildaPinpointDriver.EncoderDirection.REVERSED
         );
         this.odo.resetPosAndIMU();
     }

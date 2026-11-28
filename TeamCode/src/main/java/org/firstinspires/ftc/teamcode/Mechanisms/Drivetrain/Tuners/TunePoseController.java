@@ -58,6 +58,11 @@ public class TunePoseController extends LinearOpMode {
             } else {
                 drivetrain.stopMotors().run(packet);
             }
+            packet.put("x", drivetrain.state.get(0));
+
+            packet.put("y", drivetrain.state.get(1));
+
+            packet.put("z", Math.toDegrees(drivetrain.state.get(2)));
 
             dashboard.sendTelemetryPacket(packet);
         }

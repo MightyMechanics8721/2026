@@ -266,6 +266,9 @@ public class Drivetrain {
         return stopDistanceGlobal;
     }
 
+    public SimpleMatrix getPose(){
+        return state;
+    }
     /**
      * Sets the power to the wheels & records Previous Power. Only updates power if the change
      * exceeds acceptablePowerDifference to save battery.
@@ -495,23 +498,23 @@ public class Drivetrain {
 
 
     public static class PoseConstants {
-        public PIDConstants xPIDConstants = new PIDConstants(4.5, 0, 0);
-        public PIDConstants yPIDConstants = new PIDConstants(4.5, 0, 0);
-        public PIDConstants headingPIDConstants = new PIDConstants(1.8, 0, 0);
+        public PIDConstants xPIDConstants = new PIDConstants(1.5, 0, 0);
+        public PIDConstants yPIDConstants = new PIDConstants(1.5, 0, 0);
+        public PIDConstants headingPIDConstants = new PIDConstants(0.7, 0, 0);
     }
 
     public static class FollowerConstants {
-        public PIDConstants xPIDConstants = new PIDConstants(4.5, 0, 0);
-        public PIDConstants yPIDConstants = new PIDConstants(4.5, 0, 0);
-        public PIDConstants headingPIDConstants = new PIDConstants(1.8, 0, 0);
-        public double positionLookahead = 20.0;
+        public PIDConstants xPIDConstants = new PIDConstants(1.5, 0, 0);
+        public PIDConstants yPIDConstants = new PIDConstants(1.5, 0, 0);
+        public PIDConstants headingPIDConstants = new PIDConstants( 0.7, 0, 0);
+        public double positionLookahead = 10;
         public double headingLookahead = 30.0;
     }
 
     public static class FFConstantsController {
-        private double kA = 0.0105;
-        private double kV = 0.124;
-        private double kS = 0.0165;
+        public static double kA = 0.0105;
+        public static double kV = 0.124;
+        public static double kS = 0.05;
         public FFConstants lf = new FFConstants(kA, kV, kS);
         public FFConstants lb = new FFConstants(kA, kV, kS);
         public FFConstants rb = new FFConstants(kA, kV, kS);
@@ -523,7 +526,7 @@ public class Drivetrain {
         public double longDistToAxles = 5.7; // (in) Longitudinal distance from center to axles
         public double latDistToAxles = 5.31496; // (in) Lateral distance from center to axles
 
-        public double gearRatioMotorToWheel = 2.0;
+        public double gearRatioMotorToWheel = 1.0;
     }
 
     /**

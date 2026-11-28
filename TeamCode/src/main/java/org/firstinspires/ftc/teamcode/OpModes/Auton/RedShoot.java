@@ -16,10 +16,8 @@
 //    public void runOpMode() throws InterruptedException {
 //        Robot robot = new Robot(hardwareMap);
 //        Pathing path = new Pathing(true);
-//
 //        RobotStorage.getInstance().setRed(true);
-//
-//        robot.drivetrain.setTelemetry(new TelemetryPacket());
+//        robot.drivetrain.updateTelemetry(new TelemetryPacket());
 //        robot.drivetrain.setInitialPose(path.startX, path.startY, path.startHeading);
 //
 //        waitForStart();
@@ -28,10 +26,10 @@
 //        robot.drivetrain.setInitialPose(path.startX, path.startY, path.startHeading);
 //
 //        Actions.runBlocking(robot.autonLoop(new SequentialAction(
-//                robot.shootPath(path.preload, 2, 2, 1.5, robot.maxSpeed, true),
-//                robot.intakePathTimed(path.intake, 3, 2, 2, robot.maxSpeed, true, 1),
-//                robot.shootPath(path.shootIntake, 3, 2, 2, robot.maxSpeed, true),
-//                robot.followPathTimed(path.park, 3, 2, 2, robot.maxSpeed, true)
+//                robot.shootPath(path.preload, 2, 2, 1.5, robot.maxSpeed, false),
+//                robot.intakePathTimed(path.intake, 3, 2, 2, robot.maxSpeed, false, 1),
+//                robot.shootPath(path.shootIntake, 3, 2, 2, robot.maxSpeed, false),
+//                robot.followPathTimed(path.park, 3, 2, 2, robot.maxSpeed, false)
 //        )));
 //    }
 //}
