@@ -93,9 +93,9 @@ public class MainTeleOp extends LinearOpMode {
 
             //TODO ----- RUMBLE -----
 
-            if(robot.getShoot()){
-                gamepad2.rumbleBlips(1);
-            }
+//            if(robot.getShoot()){
+//                gamepad2.rumbleBlips(1);
+//            }
 
             if(gamepad2.cross){
                 targetX = robot.drivetrain.getPose().get(0);
