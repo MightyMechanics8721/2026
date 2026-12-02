@@ -85,12 +85,12 @@ public class Robot {
 
     public void setShooterVelocity(double velocity) {
         shooterMotors.setVelocityShooter(velocity);
-        if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
-            hardstop.openHardStop();
-            shoot = true;
-        } else{
-            shoot = false;
-        }
+//        if(Math.abs(velocity - shooterMotors.getVelocity()) < velocity * shooterTolerance){
+//            hardstop.openHardStop();
+//            shoot = true;
+//        } else{
+//            shoot = false;
+//        }
     }
     public Action setShooterVelocityAction(double velocity){
        return new Action() {

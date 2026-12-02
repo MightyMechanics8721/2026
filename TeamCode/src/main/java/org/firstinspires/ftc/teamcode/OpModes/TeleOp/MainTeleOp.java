@@ -42,14 +42,14 @@ public class MainTeleOp extends LinearOpMode {
 
             //TODO ----- DRIVETRAIN ------
 
-            if (gamepad1.cross) {
-                robot.driveToPose(targetX, targetY * side, targetZ, 1, 1);
-                robot.setShooterVelocity(Robot.shooterVelocity);
-            } else if (gamepad1.circle) {
-                robot.driveToPose(-targetX, targetY * side, 180-targetZ, 1, 1);
-                robot.setShooterVelocity(Robot.shooterVelocity);
-
-            } else {
+//            if (gamepad1.cross) {
+//                robot.driveToPose(targetX, targetY * side, targetZ, 1, 1);
+//                robot.setShooterVelocity(Robot.shooterVelocity);
+//            } else if (gamepad1.circle) {
+//                robot.driveToPose(-targetX, targetY * side, 180-targetZ, 1, 1);
+//                robot.setShooterVelocity(Robot.shooterVelocity);
+//
+//            } else {
                 robot.drivetrain.manualControl(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
                 //TODO ----- SHOOTER -----
@@ -61,24 +61,30 @@ public class MainTeleOp extends LinearOpMode {
                 } else {
                     robot.stopShooter();
                 }
-            }
+//            }
 
             //TODO ----- TRANSFER -----
 
             if(gamepad2.left_bumper) {
                 robot.setTransferPower(Robot.transferSpeedShoot);
+                robot.openHS();
             } else if (gamepad1.right_bumper){
                 robot.setTransferPower(-robot.transferSpeed);
+                robot.closeHS();
             } else{
                 if (gamepad1.left_trigger > 0.15) {
                     robot.setIndexerPower(robot.transferSpeed);
+                    robot.closeHS();
                 } else {
                     robot.setIndexerPower(0);
+                    robot.closeHS();
                 }
                 if (gamepad1.left_bumper) {
                     robot.setIntakePower(robot.transferSpeed);
+                    robot.closeHS();
                 } else {
                     robot.setIntakePower(0);
+                    robot.closeHS();
                 }
             }
 
@@ -97,12 +103,12 @@ public class MainTeleOp extends LinearOpMode {
 //                gamepad2.rumbleBlips(1);
 //            }
 
-            if(gamepad2.cross){
-                targetX = robot.drivetrain.getPose().get(0);
-                targetY = robot.drivetrain.getPose().get(1);
-                targetZ = robot.drivetrain.getPose().get(2);
-
-            }
+//            if(gamepad2.cross){
+//                targetX = robot.drivetrain.getPose().get(0);
+//                targetY = robot.drivetrain.getPose().get(1);
+//                targetZ = robot.drivetrain.getPose().get(2);
+//
+//            }
             //TODO ----- TELEMETRY -----
 
             packet.put("Velocity", robot.getShooterSpeed());
