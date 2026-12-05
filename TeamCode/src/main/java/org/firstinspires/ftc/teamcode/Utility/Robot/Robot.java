@@ -366,6 +366,7 @@ public class Robot {
     public SequentialAction shootFinal(){
         return new SequentialAction(
                 openHardStop(),
+                new SleepAction(0.75),
                 shootAuton(),
                 stopShooterMotors(),
                 closeHardStop()

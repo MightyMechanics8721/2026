@@ -8,6 +8,7 @@ public class NewPathing {
     public final Path shootGarden;
     public final Path intakeFlower;
     public final Path shootFlower;
+    public final Path shootFlower2;
     public final Path intakeFlower2P1;
     public final Path intakeFlower2P2;
     public final Path shootFlower2P1;
@@ -15,7 +16,7 @@ public class NewPathing {
     public double startX = 64;
     public double startY = -12;
     public double startZ = 180;
-    public double[] shoot2 = {-68, -4};
+    public double[] shoot2 = {-68, -6};
     public NewPathing(){
         double[][] goParkD = {{-60, -12}, {-16, -45}, {-20, -60}};
         this.goPark = new Path(goParkD, 90);
@@ -29,8 +30,11 @@ public class NewPathing {
         double[][] intakeFlowerD = {{64, -12}, {22, -55}, {20, -62}};
         this.intakeFlower = new Path(intakeFlowerD, -90, false, true);
 
-        double[][] intakeFlowerToShoot = {{24, -60}, {-36, -55}, {-55, -6}, shoot2};
+        double[][] intakeFlowerToShoot = {{24, -60}, {-48, -40}};
         this.shootFlower = new Path(intakeFlowerToShoot, 0, false, true);
+
+        double[][] intakeFlowerToShoot2 = {{-48, -40}, {-55, -6}, shoot2};
+        this.shootFlower2 = new Path(intakeFlowerToShoot2, 0, false, true);
 
         double[][] intakeFlowerD2P1 = {shoot2, {-45, -24}};
         double[][] intakeFlowerD2P2 = {{-45, -24}, {-65, -24}};

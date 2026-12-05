@@ -37,28 +37,30 @@ public class Autonomous extends LinearOpMode {
                 robot.shootFinal(),
 
                 robot.intakePathTimedWAIT(path.intakeGarden, 3, 1, 1, 60, true, 1),
-                robot.intakeInPlace(1),
+                robot.intakeInPlace(0.25),
                 robot.intakePathTimed(path.shootGarden, 3, 0.5, 1, 60, true, 1),
 
                 robot.shootFinal(),
 
                 robot.collectorDownAuton(),
                 robot.intakePathTimedWAIT(path.intakeFlower, 3, 0, 0, 60, true, 1),
-                        robot.intakeInPlace(0.5),
+                        robot.intakeInPlace(0.25),
                 robot.intakePathTimed(path.shootFlower, 3, 0.5, 1, 60, true, 1),
+                robot.intakePathTimed(path.shootFlower2, 3, 0.5, 1, 60, true, 1),
+
                 robot.collectorUpAuton(),
                 robot.shootFinal(),
 
 
-                robot.intakePathTimed(path.intakeFlower2P1, 2, 1, 1, 24, true, 1),
-                        robot.collectorDownAuton(),
-                robot.intakePathTimedWAIT(path.intakeFlower2P2, 2, 0, 0, 24, true, 1),
-                        robot.intakeInPlace(0.5),
-
-                robot.intakePathTimed(path.shootFlower2P1, 3, 0.5, 1, 60, true, 1),
-                robot.intakePathTimed(path.shootFlower2P2, 3, 0.5, 1, 60, true, 1),
-                robot.collectorUpAuton(),
-                robot.shootFinal(),
+//                robot.intakePathTimed(path.intakeFlower2P1, 2, 1, 1, 24, true, 1),
+//                        robot.collectorDownAuton(),
+//                robot.intakePathTimedWAIT(path.intakeFlower2P2, 2, 0, 0, 24, true, 1),
+//                        robot.intakeInPlace(0.25),
+//
+//                robot.intakePathTimed(path.shootFlower2P1, 3, 0.5, 1, 60, true, 1),
+//                robot.intakePathTimed(path.shootFlower2P2, 3, 0.5, 1, 60, true, 1),
+//                robot.collectorUpAuton(),
+//                robot.shootFinal(),
 
                 robot.followPathTimed(path.goPark, 4, 1, 1, 36, true)
         )));
