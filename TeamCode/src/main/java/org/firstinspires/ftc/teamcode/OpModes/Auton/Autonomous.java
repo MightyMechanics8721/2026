@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auton.Utils.NewPathing;
 import org.firstinspires.ftc.teamcode.Utility.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Utility.Robot.RobotStorage;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "NewRedShoot", group = "Autonomous")
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Autonomous")
 public class Autonomous extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {

@@ -150,6 +150,17 @@ public class Robot {
             }
         };
     }
+    public Action autonLoopPark(Action action) {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                drivetrain.clearBulkCache();
+                boolean running = action.run(packet);
+                savePose();
+                return running;
+            }
+        };
+    }
 
     // loads the pose auton saved into the drivetrain
     public void loadPose() {
