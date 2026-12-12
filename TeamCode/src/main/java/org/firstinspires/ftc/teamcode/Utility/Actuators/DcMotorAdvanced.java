@@ -7,10 +7,13 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Utility.Sensors.Battery;
+
+import java.util.ArrayList;
 
 
 public class DcMotorAdvanced {
@@ -18,52 +21,74 @@ public class DcMotorAdvanced {
     private final DcMotorEx motor;
     private final double maxVoltage;
     private double previousPower = 0;
-    private boolean clipBeforeBatteryCompensation = false;
+    private boolean currentDetection = false;
+    private boolean isTripped = false;
 
-    public DcMotorAdvanced(
-            DcMotorEx motor,
-            double maxVoltage,
-            double powerThreshold,
-            boolean clipBeforeBatteryCompensation
-    ) {
-        this(motor, maxVoltage, powerThreshold);
-        this.clipBeforeBatteryCompensation = clipBeforeBatteryCompensation;
-    }
+    private final ElapsedTime timer = new ElapsedTime();
+    private final double CURRENT_MONITOR_TIME = 0.5; // s
+
+    private final double CURRENT_THRESHOLD_PER = 17.5; // amps
+    private double current = 0;
+
+    private static ArrayList<String> currentMonitored = new ArrayList<>();
+
 
     public DcMotorAdvanced(DcMotorEx motor, double maxVoltage, double powerThreshold) {
         this.motor = motor;
         this.maxVoltage = maxVoltage;
         this.powerThreshold = powerThreshold;
     }
+    public DcMotorAdvanced(DcMotorEx motor, double maxVoltage, double powerThreshold, boolean currentMonitored) {
+        this.motor = motor;
+        this.maxVoltage = maxVoltage;
+        this.powerThreshold = powerThreshold;
+        this.currentDetection = currentMonitored;
 
-    public DcMotorAdvanced(DcMotorEx motor, double powerThreshold) {
-        this(motor, Double.POSITIVE_INFINITY, powerThreshold);
     }
-
-    public DcMotorAdvanced(DcMotorEx motor) {
-        this(motor, Double.POSITIVE_INFINITY, 0.0);
+    private double time = 0;
+    private double monitorAt = 0.1;
+    private boolean currentDetected(){
+        time = timer.seconds();
+        if (time >= monitorAt) {
+            current += getCurrent(CurrentUnit.AMPS);
+            monitorAt += 0.1;
+            if(time >= CURRENT_MONITOR_TIME){
+                if(current/(CURRENT_MONITOR_TIME/0.1) > CURRENT_THRESHOLD_PER){
+                    timer.reset();
+                    monitorAt = 0.1;
+                    current = 0;
+                    return true; //over current
+                } else{
+                    timer.reset();
+                    monitorAt = 0.1;
+                    current = 0;
+                }
+            }
+        }
+        return false;
     }
 
     public void setPower(double power) {
-        TelemetryPacket packet = new TelemetryPacket();
+        power = clamp(power, -1, 1);
+        power = maxVoltage / Battery.getInstance().getVoltage() * power;
+
+        if (power == 0) {
+            isTripped = false;
+        }
+        if(currentDetected() && currentDetection) {
+            isTripped = true;
+        }
+        if (isTripped) {
+            power = 0;
+        }
         if (Math.abs(power - previousPower) > this.powerThreshold) {
-
-            if (this.maxVoltage != Double.POSITIVE_INFINITY) {
-                double batteryVoltage = Battery.getInstance().getVoltage();
-
-                if (this.clipBeforeBatteryCompensation) {
-                    power = clamp(power, -1.0, 1.0);
-                }
-
-                power = maxVoltage / batteryVoltage * power;
-                motor.setPower(power);
-
-            } else {
-                motor.setPower(power);
-            }
+            motor.setPower(power);
         }
         previousPower = power;
+
     }
+
+
 
     public DcMotorSimple.Direction getDirection() {
         return motor.getDirection();
@@ -105,7 +130,7 @@ public class DcMotorAdvanced {
     /**
      * @return current consumed by motor (currentUnit)
      */
-    public Object getCurrent(CurrentUnit currentUnit) {
+    public double getCurrent(CurrentUnit currentUnit) {
         return motor.getCurrent(currentUnit);
     }
 }

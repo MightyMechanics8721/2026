@@ -17,12 +17,15 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.ejml.simple.SimpleMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.Drawing;
+import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.DrivetrainMotorController;
+import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.GeometricController;
+import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.PoseController;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.PIDConstants;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
@@ -82,17 +85,17 @@ public class Drivetrain {
             current = hub.getCurrent(CurrentUnit.MILLIAMPS);
         }
 
-        this.motorController = new org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.DrivetrainMotorController(FF_CONSTANTS);
-        this.poseController = new org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.PoseController(
+        this.motorController = new DrivetrainMotorController(FF_CONSTANTS);
+        this.poseController = new PoseController(
                 POSE_CONSTANTS.xPIDConstants,
                 POSE_CONSTANTS.yPIDConstants,
                 POSE_CONSTANTS.headingPIDConstants
         );
-        this.geometricController = new org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.GeometricController(
+        this.geometricController = new GeometricController(
                 FOLLOWER_CONSTANTS.positionLookahead,
                 FOLLOWER_CONSTANTS.headingLookahead
         );
-        this.followController = new org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.PoseController(
+        this.followController = new PoseController(
                 FOLLOWER_CONSTANTS.xPIDConstants,
                 FOLLOWER_CONSTANTS.yPIDConstants,
                 FOLLOWER_CONSTANTS.headingPIDConstants

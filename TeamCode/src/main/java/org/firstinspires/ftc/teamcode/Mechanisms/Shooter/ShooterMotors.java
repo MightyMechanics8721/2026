@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
 import org.firstinspires.ftc.teamcode.Utility.Sensors.Encoder;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
@@ -27,12 +28,12 @@ public class ShooterMotors {
      */
     public ShooterMotors(HardwareMap hardwareMap) {
         this.shooterMotor1 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f1"), 12.5, 0.00001
+                hardwareMap.get(DcMotorEx.class, "f1"), Drivetrain.THRESHOLD_PARAMETERS.maxVoltage, Drivetrain.THRESHOLD_PARAMETERS.acceptablePowerDifference, true
         );
 
 
         this.shooterMotor2 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f2"), 12.5, 0.00001
+                hardwareMap.get(DcMotorEx.class, "f2"), Drivetrain.THRESHOLD_PARAMETERS.maxVoltage, Drivetrain.THRESHOLD_PARAMETERS.acceptablePowerDifference, true
         );
         this.velocityPidController = new PID(
                 pidConstants,
