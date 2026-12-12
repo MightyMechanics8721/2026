@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
+import org.firstinspires.ftc.teamcode.Mechanisms.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
 import org.firstinspires.ftc.teamcode.Utility.Sensors.Encoder;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
@@ -14,8 +15,9 @@ import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.PID;
 
 @Config
 public class ShooterMotors {
-    private final DcMotorAdvanced shooterMotor1;
-    private final DcMotorAdvanced shooterMotor2;
+    private final MotorController shooterMotorsController;
+    private final String[] shooterMotors = {"f1", "f2"};
+
     public final PID velocityPidController;
     public final FeedForward velocityFeedForwardController;
     public static FFConstants ffConstants = new FFConstants(0, 0.00215, 0);
@@ -27,14 +29,7 @@ public class ShooterMotors {
      * @param hardwareMap the FTC HardwareMap used to retrieve motor hardware
      */
     public ShooterMotors(HardwareMap hardwareMap) {
-        this.shooterMotor1 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f1"), Drivetrain.THRESHOLD_PARAMETERS.maxVoltage, Drivetrain.THRESHOLD_PARAMETERS.acceptablePowerDifference, true
-        );
-
-
-        this.shooterMotor2 = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "f2"), Drivetrain.THRESHOLD_PARAMETERS.maxVoltage, Drivetrain.THRESHOLD_PARAMETERS.acceptablePowerDifference, true
-        );
+        shooterMotorsController = new MotorController(hardwareMap, shooterMotors, true);
         this.velocityPidController = new PID(
                 pidConstants,
                 PID.functionType.LINEAR
@@ -42,11 +37,9 @@ public class ShooterMotors {
         this.velocityFeedForwardController
                 = new FeedForward(ffConstants);
 
-        this.shooterMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
-        this.shooterMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        shooterMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooterMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooterMotorsController.setDirection(shooterMotors[0], DcMotorSimple.Direction.REVERSE);
+        shooterMotorsController.setDirection(shooterMotors[1], DcMotorSimple.Direction.FORWARD);
+        shooterMotorsController.setZeroPowerBehavior(shooterMotors, DcMotor.ZeroPowerBehavior.FLOAT);
 
         encoder = new Encoder(hardwareMap.get(DcMotorEx.class, "lfm"), 28);
 
@@ -64,13 +57,11 @@ public class ShooterMotors {
     public void setVelocityShooter(double velocity){
         double power = velocityPidController.calculate(velocity, getVelocity())
                 + velocityFeedForwardController.calculate(velocity, 0);
-        shooterMotor1.setPower(power);
-        shooterMotor2.setPower(power);
+        shooterMotorsController.setPower(power, shooterMotors);
     }
 
     public void stopShooter(){
-        shooterMotor1.setPower(0);
-        shooterMotor2.setPower(0);
+        shooterMotorsController.setPower(0, shooterMotors);
     }
 
 

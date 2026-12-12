@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.Drawing;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.DrivetrainMotorController;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.GeometricController;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.PoseController;
+import org.firstinspires.ftc.teamcode.Mechanisms.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.PIDConstants;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
@@ -46,6 +47,9 @@ import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
  */
 @Config
 public class Drivetrain {
+
+    private final MotorController drivetrainMotorsController;
+    private final String[] drivetrainMotors = {"lfm", "lbm", "rbm", "rfm"};
     public static PoseConstants POSE_CONSTANTS = new PoseConstants();
     public static FollowerConstants FOLLOWER_CONSTANTS = new FollowerConstants();
     public static FFConstantsController FF_CONSTANTS = new FFConstantsController();
@@ -54,10 +58,6 @@ public class Drivetrain {
     public static DebuggingParameters DEBUGGING_PARAMETERS = new DebuggingParameters();
     public final TwoWheelOdometery twoWheelOdo;
     private final List<LynxModule> allHubs;
-    public final DcMotorAdvanced motorLeftFront;
-    public final DcMotorAdvanced motorLeftBack;
-    public final DcMotorAdvanced motorRightBack;
-    public final DcMotorAdvanced motorRightFront;
     private final DrivetrainMotorController motorController;
     private final GeometricController geometricController;
     private final SimpleMatrix stopMatrix = new SimpleMatrix(4, 1);
@@ -70,6 +70,7 @@ public class Drivetrain {
     public SimpleMatrix state;
     public double current = 0;
     private TelemetryPacket packet;
+    private double[] wheelPowers;
 
 
     /**
@@ -104,47 +105,18 @@ public class Drivetrain {
         this.twoWheelOdo = new TwoWheelOdometery(hardwareMap);
 
         this.mecanumKinematicModel = new MecanumKinematicModel(MECHANICAL_PARAMETERS);
+        drivetrainMotorsController = new MotorController(hardwareMap, drivetrainMotors, true);
 
-        this.motorLeftFront = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "lfm"),
-                THRESHOLD_PARAMETERS.maxVoltage,
-                THRESHOLD_PARAMETERS.acceptablePowerDifference
-        );
-        this.motorLeftBack = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "lbm"),
-                THRESHOLD_PARAMETERS.maxVoltage,
-                THRESHOLD_PARAMETERS.acceptablePowerDifference
-        );
-        this.motorRightBack = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "rbm"),
-                THRESHOLD_PARAMETERS.maxVoltage,
-                THRESHOLD_PARAMETERS.acceptablePowerDifference
-        );
-        this.motorRightFront = new DcMotorAdvanced(
-                hardwareMap.get(DcMotorEx.class, "rfm"),
-                THRESHOLD_PARAMETERS.maxVoltage,
-                THRESHOLD_PARAMETERS.acceptablePowerDifference
-        );
+        drivetrainMotorsController.setDirection(drivetrainMotors[0],DcMotorSimple.Direction.REVERSE);
+        drivetrainMotorsController.setDirection(drivetrainMotors[1],DcMotorSimple.Direction.REVERSE);
+        drivetrainMotorsController.setDirection(drivetrainMotors[2],DcMotorSimple.Direction.FORWARD);
+        drivetrainMotorsController.setDirection(drivetrainMotors[3],DcMotorSimple.Direction.FORWARD);
 
-        this.motorLeftFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        this.motorLeftBack.setDirection(DcMotorSimple.Direction.REVERSE);
-        this.motorRightFront.setDirection(DcMotorSimple.Direction.FORWARD);
-        this.motorRightBack.setDirection(DcMotorSimple.Direction.FORWARD);
+        drivetrainMotorsController.setZeroPowerBehavior(drivetrainMotors, DcMotor.ZeroPowerBehavior.BRAKE);
 
-        this.motorLeftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        this.motorLeftBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        this.motorRightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        this.motorRightBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        drivetrainMotorsController.setMode(drivetrainMotors, DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        this.motorLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.motorLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.motorRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.motorRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        this.motorLeftFront.setPower(0);
-        this.motorLeftBack.setPower(0);
-        this.motorRightFront.setPower(0);
-        this.motorRightBack.setPower(0);
+        drivetrainMotorsController.setPower(0, drivetrainMotors);
 
         this.state = new SimpleMatrix(6, 1);
         this.driftedPose = new SimpleMatrix(3, 1);
@@ -284,11 +256,8 @@ public class Drivetrain {
         double powerRightBack = powers.get(2, 0);
         double powerRightFront = powers.get(3, 0);
 
-        motorLeftFront.setPower(powerLeftFront);
-        motorLeftBack.setPower(powerLeftBack);
-        motorRightBack.setPower(powerRightBack);
-        motorRightFront.setPower(powerRightFront);
-
+        wheelPowers = new double[]{powerLeftFront, powerLeftBack, powerRightBack, powerRightFront};
+        drivetrainMotorsController.setPower(wheelPowers, drivetrainMotors);
     }
 
     /**
