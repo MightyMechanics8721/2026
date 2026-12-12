@@ -10,7 +10,6 @@ import org.firstinspires.ftc.teamcode.Utility.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Utility.Robot.RobotStorage;
 
 @TeleOp(name="TeleOp")
-@Config
 public class  MainTeleOp extends LinearOpMode {
     public static double targetX = 64;
     public static double targetY = 12;

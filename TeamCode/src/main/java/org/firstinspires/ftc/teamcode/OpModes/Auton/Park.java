@@ -1,18 +1,11 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auton;
 
-import static org.firstinspires.ftc.teamcode.Utility.Robot.Robot.revTime;
-
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
-import org.firstinspires.ftc.teamcode.OpModes.Auton.Utils.NewPathing;
 import org.firstinspires.ftc.teamcode.Utility.Robot.Robot;
-import org.firstinspires.ftc.teamcode.Utility.Robot.RobotStorage;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Park")
 public class Park extends LinearOpMode {

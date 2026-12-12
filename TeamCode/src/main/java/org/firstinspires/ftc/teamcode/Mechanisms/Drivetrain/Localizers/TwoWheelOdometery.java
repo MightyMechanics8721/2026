@@ -22,7 +22,6 @@
 
 package org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Localizers;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.ejml.simple.SimpleMatrix;
@@ -34,7 +33,6 @@ import org.firstinspires.ftc.teamcode.Utility.Utils.Utils;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
-@Config
 public class TwoWheelOdometery {
 
     public static double xOffset = -155; //MM

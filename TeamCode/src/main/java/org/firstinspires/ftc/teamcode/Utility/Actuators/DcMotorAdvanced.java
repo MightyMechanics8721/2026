@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.Utility.Actuators;
 
 import static com.acmerobotics.roadrunner.Math.clamp;
 
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -15,19 +15,19 @@ import org.firstinspires.ftc.teamcode.Utility.Sensors.Battery;
 
 import java.util.ArrayList;
 
-
+@Config
 public class DcMotorAdvanced {
     private final double powerThreshold;
     private final DcMotorEx motor;
     private final double maxVoltage;
     private double previousPower = 0;
     private boolean currentDetection = false;
-    private boolean isTripped = false;
+    private boolean overCurrent = false;
 
     private final ElapsedTime timer = new ElapsedTime();
     private final double CURRENT_MONITOR_TIME = 0.5; // s
 
-    private final double CURRENT_THRESHOLD_PER = 17.5; // amps
+    public static double CURRENT_THRESHOLD = 4; // amps
     private double current = 0;
 
     private static ArrayList<String> currentMonitored = new ArrayList<>();
@@ -43,42 +43,53 @@ public class DcMotorAdvanced {
         this.maxVoltage = maxVoltage;
         this.powerThreshold = powerThreshold;
         this.currentDetection = currentMonitored;
+        this.motor.setCurrentAlert(CURRENT_THRESHOLD, CurrentUnit.AMPS);
 
     }
     private double time = 0;
     private double monitorAt = 0.1;
-    private boolean currentDetected(){
-        time = timer.seconds();
-        if (time >= monitorAt) {
-            current += getCurrent(CurrentUnit.AMPS);
-            monitorAt += 0.1;
-            if(time >= CURRENT_MONITOR_TIME){
-                if(current/(CURRENT_MONITOR_TIME/0.1) > CURRENT_THRESHOLD_PER){
-                    timer.reset();
-                    monitorAt = 0.1;
-                    current = 0;
-                    return true; //over current
-                } else{
-                    timer.reset();
-                    monitorAt = 0.1;
-                    current = 0;
-                }
+//    public boolean currentDetection(){
+//        time = timer.seconds();
+//        if (time >= monitorAt) {
+//            current += getCurrent(CurrentUnit.AMPS);
+//            monitorAt += 0.1;
+//            if(time >= CURRENT_MONITOR_TIME){
+//                if(current/(CURRENT_MONITOR_TIME/0.1) > CURRENT_THRESHOLD){
+//                    timer.reset();
+//                    monitorAt = 0.1;
+//                    current = 0;
+//                    return true; //over current
+//                } else{
+//                    timer.reset();
+//                    monitorAt = 0.1;
+//                    current = 0;
+//                }
+//            }
+//        }
+//        return false;
+//    }
+    public boolean currentDetectionAlex(){
+       timer.reset();
+        if(this.motor.isOverCurrent()){
+            if(timer.seconds() > CURRENT_MONITOR_TIME){
+                return true;
             }
         }
         return false;
     }
 
     public void setPower(double power) {
+        // TODO: Might want to turn this off for some mechs
         power = clamp(power, -1, 1);
         power = maxVoltage / Battery.getInstance().getVoltage() * power;
 
         if (power == 0) {
-            isTripped = false;
+            overCurrent = false;
         }
-        if(currentDetected() && currentDetection) {
-            isTripped = true;
+        if(currentDetection && currentDetectionAlex()) {
+            overCurrent = true;
         }
-        if (isTripped) {
+        if (overCurrent) {
             power = 0;
         }
         if (Math.abs(power - previousPower) > this.powerThreshold) {
@@ -88,7 +99,9 @@ public class DcMotorAdvanced {
 
     }
 
-
+    public boolean getOverCurrent(){
+        return overCurrent;
+    }
 
     public DcMotorSimple.Direction getDirection() {
         return motor.getDirection();
