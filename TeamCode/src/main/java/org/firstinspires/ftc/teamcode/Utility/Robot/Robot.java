@@ -5,7 +5,6 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -15,6 +14,7 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Collector.Collector;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
 import org.firstinspires.ftc.teamcode.Mechanisms.HardStop.Hardstop;
+import org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter.ShooterMotors;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer.Transfer;
 import org.firstinspires.ftc.teamcode.Utility.Sensors.Battery;
@@ -29,7 +29,7 @@ public class Robot {
     public final Drivetrain drivetrain;
     private final Hardstop hardstop;
     private final Collector collector;
-    Battery battery;
+    public final Battery battery;
     public double transferSpeed = 1;
     private boolean shoot = false;
 
@@ -144,6 +144,7 @@ public class Robot {
             public boolean run(@NonNull TelemetryPacket packet) {
                 shooterMotors.setVelocityShooter(shooterVelocity);
                 drivetrain.clearBulkCache();
+                packet.put("Current Total", MotorController.getTotalCurrent());
                 boolean running = action.run(packet);
                 savePose();
                 return running;

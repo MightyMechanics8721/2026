@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 
-import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
-import org.firstinspires.ftc.teamcode.Mechanisms.MotorController.MotorController;
-import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
-import com.acmerobotics.dashboard.config.Config;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
+import org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController.MotorController;
+
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -19,7 +16,7 @@ public class Transfer {
      * @param hardwareMap the FTC HardwareMap used to retrieve motor hardware
      */
     public Transfer(HardwareMap hardwareMap) {
-        transferMotorsController = new MotorController(hardwareMap, transferMotors, true);
+        transferMotorsController = new MotorController(hardwareMap, transferMotors, 5);
         transferMotorsController.setDirection(transferMotors[0], DcMotorSimple.Direction.REVERSE);
         transferMotorsController.setDirection(transferMotors[1], DcMotorSimple.Direction.FORWARD);
     }
@@ -27,13 +24,21 @@ public class Transfer {
         setIntakePower(p1);
         setIndexerPower(p2);
     }
+    public double getCurrentTransfer(){
+        return getCurrentIndexer() + getCurrentIntake();
+    }
     public void setIntakePower(double power){
         transferMotorsController.setPower(power, transferMotors[0]);
     }
     public void setIndexerPower(double power){
         transferMotorsController.setPower(power, transferMotors[1]);
     }
-
+    public double getCurrentIntake(){
+        return transferMotorsController.getCurrent(transferMotors[0]);
+    }
+    public double getCurrentIndexer(){
+        return transferMotorsController.getCurrent(transferMotors[1]);
+    }
 
 
 }

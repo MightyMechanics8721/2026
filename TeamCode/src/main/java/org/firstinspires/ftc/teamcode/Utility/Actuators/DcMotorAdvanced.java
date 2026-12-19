@@ -21,59 +21,23 @@ public class DcMotorAdvanced {
     private final DcMotorEx motor;
     private final double maxVoltage;
     private double previousPower = 0;
-    private boolean currentDetection = false;
+    private final boolean currentDetection;
     private boolean overCurrent = false;
-
     private final ElapsedTime timer = new ElapsedTime();
-    private final double CURRENT_MONITOR_TIME = 0.5; // s
-
-    public static double CURRENT_THRESHOLD = 4; // amps
-    private double current = 0;
-
-    private static ArrayList<String> currentMonitored = new ArrayList<>();
-
-
-    public DcMotorAdvanced(DcMotorEx motor, double maxVoltage, double powerThreshold) {
+    private final double CURRENT_MONITOR_TIME = 0.3; // s
+    public DcMotorAdvanced(DcMotorEx motor, double maxVoltage, double powerThreshold, double currentThreshold) {
         this.motor = motor;
         this.maxVoltage = maxVoltage;
         this.powerThreshold = powerThreshold;
+        this.currentDetection = true;
+        this.motor.setCurrentAlert(currentThreshold, CurrentUnit.AMPS);
     }
-    public DcMotorAdvanced(DcMotorEx motor, double maxVoltage, double powerThreshold, boolean currentMonitored) {
-        this.motor = motor;
-        this.maxVoltage = maxVoltage;
-        this.powerThreshold = powerThreshold;
-        this.currentDetection = currentMonitored;
-        this.motor.setCurrentAlert(CURRENT_THRESHOLD, CurrentUnit.AMPS);
 
-    }
-    private double time = 0;
-    private double monitorAt = 0.1;
-//    public boolean currentDetection(){
-//        time = timer.seconds();
-//        if (time >= monitorAt) {
-//            current += getCurrent(CurrentUnit.AMPS);
-//            monitorAt += 0.1;
-//            if(time >= CURRENT_MONITOR_TIME){
-//                if(current/(CURRENT_MONITOR_TIME/0.1) > CURRENT_THRESHOLD){
-//                    timer.reset();
-//                    monitorAt = 0.1;
-//                    current = 0;
-//                    return true; //over current
-//                } else{
-//                    timer.reset();
-//                    monitorAt = 0.1;
-//                    current = 0;
-//                }
-//            }
-//        }
-//        return false;
-//    }
     public boolean currentDetectionAlex(){
-       timer.reset();
         if(this.motor.isOverCurrent()){
-            if(timer.seconds() > CURRENT_MONITOR_TIME){
-                return true;
-            }
+            return timer.seconds() > CURRENT_MONITOR_TIME;
+        } else {
+            timer.reset();
         }
         return false;
     }
@@ -96,16 +60,14 @@ public class DcMotorAdvanced {
             motor.setPower(power);
         }
         previousPower = power;
-
     }
 
-    public boolean getOverCurrent(){
-        return overCurrent;
+
+
+    public double getCurrent(){
+        return motor.getCurrent(CurrentUnit.AMPS);
     }
 
-    public DcMotorSimple.Direction getDirection() {
-        return motor.getDirection();
-    }
 
     public void setDirection(DcMotorSimple.Direction direction) {
         motor.setDirection(direction);
@@ -131,19 +93,33 @@ public class DcMotorAdvanced {
     public double getVelocity(AngleUnit unit) {
         return motor.getVelocity(unit);
     }
-
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         motor.setZeroPowerBehavior(zeroPowerBehavior);
     }
-
     public void setMode(DcMotor.RunMode mode) {
         motor.setMode(mode);
     }
 
-    /**
-     * @return current consumed by motor (currentUnit)
-     */
-    public double getCurrent(CurrentUnit currentUnit) {
-        return motor.getCurrent(currentUnit);
-    }
+    //    private double time = 0;
+//    private double monitorAt = 0.1;
+//    public boolean currentDetection(){
+//        time = timer.seconds();
+//        if (time >= monitorAt) {
+//            current += getCurrent(CurrentUnit.AMPS);
+//            monitorAt += 0.1;
+//            if(time >= CURRENT_MONITOR_TIME){
+//                if(current/(CURRENT_MONITOR_TIME/0.1) > CURRENT_THRESHOLD){
+//                    timer.reset();
+//                    monitorAt = 0.1;
+//                    current = 0;
+//                    return true; //over current
+//                } else{
+//                    timer.reset();
+//                    monitorAt = 0.1;
+//                    current = 0;
+//                }
+//            }
+//        }
+//        return false;
+//    }
 }

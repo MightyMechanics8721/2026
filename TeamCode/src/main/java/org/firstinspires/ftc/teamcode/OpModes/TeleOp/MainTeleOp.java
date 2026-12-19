@@ -1,11 +1,10 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
+import org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Utility.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Utility.Robot.RobotStorage;
 
@@ -60,7 +59,6 @@ public class  MainTeleOp extends LinearOpMode {
                 } else {
                     robot.stopShooter();
                 }
-//            }
 
             //TODO ----- TRANSFER -----
 
@@ -96,11 +94,6 @@ public class  MainTeleOp extends LinearOpMode {
                 robot.collectorUp();
             }
 
-            //TODO ----- RUMBLE -----
-
-//            if(robot.getShoot()){
-//                gamepad2.rumbleBlips(1);
-//            }
 
 //            if(gamepad2.cross){
 //                targetX = robot.drivetrain.getPose().get(0);
@@ -110,6 +103,8 @@ public class  MainTeleOp extends LinearOpMode {
 //            }
             //TODO ----- TELEMETRY -----
 
+            packet.put("Voltage", robot.battery.getVoltage());
+            packet.put("Current Total", MotorController.getTotalCurrent());
             packet.put("Velocity", robot.getShooterSpeed());
             packet.put("Target Velocity", Robot.shooterVelocity);
 

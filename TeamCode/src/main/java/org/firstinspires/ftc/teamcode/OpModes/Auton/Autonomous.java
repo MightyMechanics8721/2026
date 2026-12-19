@@ -45,7 +45,7 @@ public class Autonomous extends LinearOpMode {
                 robot.collectorDownAuton(),
                 robot.intakePathTimedWAIT(path.intakeFlower, 3, 0, 0, 60, true, 1),
                         robot.intakeInPlace(0.25),
-                robot.intakePathTimed(path.shootFlower, 3, 0.5, 1, 60, true, 1),
+                robot.intakePathTimed(path.shootFlower, 2, 5, 5, 80, true, 1),
                 robot.intakePathTimed(path.shootFlower2, 3, 0.5, 1, 60, true, 1),
 
                 robot.collectorUpAuton(),

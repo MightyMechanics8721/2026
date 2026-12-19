@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Mechanisms.MotorController;
+package org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,26 +12,26 @@ import java.util.HashMap;
 public class MotorController {
     private double MAX_VOLTAGE = 12.5;
     private double ACCEPTABLE_POWER_DIFF = 0.001;
-    private final HashMap<String, DcMotorAdvanced> motors = new HashMap<>();
+    private static final HashMap<String, DcMotorAdvanced> motors = new HashMap<>();
 
-    public MotorController(HardwareMap hardwareMap, String[] motorNames, boolean currentCompensation) {
+    public MotorController(HardwareMap hardwareMap, String[] motorNames, double currentThreshold) {
         for (String motorName : motorNames) {
-            this.motors.put(
+            motors.put(
                     motorName,
                     new DcMotorAdvanced(
-                            hardwareMap.get(DcMotorEx.class, motorName), MAX_VOLTAGE, ACCEPTABLE_POWER_DIFF, currentCompensation)
+                            hardwareMap.get(DcMotorEx.class, motorName), MAX_VOLTAGE, ACCEPTABLE_POWER_DIFF, currentThreshold)
             );
         }
     }
 
     public void setPower(double[] power, String[] motors){
         for(int i = 0; i < motors.length; i++){
-            this.motors.get(motors[i]).setPower(power[i]);
+            MotorController.motors.get(motors[i]).setPower(power[i]);
         }
     }
     public void setPower(double power, String... motors){
         for(String motor : motors){
-            this.motors.get(motor).setPower(power);
+            MotorController.motors.get(motor).setPower(power);
         }
     }
 
@@ -41,12 +41,29 @@ public class MotorController {
     }
     public void setZeroPowerBehavior(String[] motors, DcMotor.ZeroPowerBehavior zeroPowerBehavior){
         for(String motor : motors){
-            this.motors.get(motor).setZeroPowerBehavior(zeroPowerBehavior);
+            MotorController.motors.get(motor).setZeroPowerBehavior(zeroPowerBehavior);
         }
     }
     public void setMode(String[] motors, DcMotor.RunMode runMode){
         for(String motor : motors){
-            this.motors.get(motor).setMode(runMode);
+            MotorController.motors.get(motor).setMode(runMode);
         }
+    }
+
+
+
+    public double getCurrent(String... motors){
+        double x = 0;
+        for(String motor : motors){
+            x += MotorController.motors.get(motor).getCurrent();
+        }
+        return x;
+    }
+    public static double getTotalCurrent(){
+        double x = 0;
+        for(DcMotorAdvanced motor : motors.values()){
+            x += motor.getCurrent();
+        }
+        return x;
     }
 }

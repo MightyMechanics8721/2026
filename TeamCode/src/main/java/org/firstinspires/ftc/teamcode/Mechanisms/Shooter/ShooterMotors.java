@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
-import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Drivetrain;
-import org.firstinspires.ftc.teamcode.Mechanisms.MotorController.MotorController;
-import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
+import org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Utility.Sensors.Encoder;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
 import com.acmerobotics.dashboard.config.Config;
@@ -29,7 +27,7 @@ public class ShooterMotors {
      * @param hardwareMap the FTC HardwareMap used to retrieve motor hardware
      */
     public ShooterMotors(HardwareMap hardwareMap) {
-        shooterMotorsController = new MotorController(hardwareMap, shooterMotors, true);
+        shooterMotorsController = new MotorController(hardwareMap, shooterMotors, 8);
         this.velocityPidController = new PID(
                 pidConstants,
                 PID.functionType.LINEAR

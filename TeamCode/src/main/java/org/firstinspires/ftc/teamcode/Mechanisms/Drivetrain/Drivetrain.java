@@ -12,7 +12,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -26,14 +25,13 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.Drawing;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.DrivetrainMotorController;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.GeometricController;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Utils.PoseController;
-import org.firstinspires.ftc.teamcode.Mechanisms.MotorController.MotorController;
+import org.firstinspires.ftc.teamcode.Utility.Actuators.MotorController.MotorController;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.FFConstants;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Controllers.Constants.PIDConstants;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Geometry.Path;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Localizers.TwoWheelOdometery;
 import org.firstinspires.ftc.teamcode.Mechanisms.Drivetrain.Models.MecanumKinematicModel;
 import org.firstinspires.ftc.teamcode.Utility.Utils.Utils;
-import org.firstinspires.ftc.teamcode.Utility.Actuators.DcMotorAdvanced;
 
 
 /**
@@ -105,7 +103,7 @@ public class Drivetrain {
         this.twoWheelOdo = new TwoWheelOdometery(hardwareMap);
 
         this.mecanumKinematicModel = new MecanumKinematicModel(MECHANICAL_PARAMETERS);
-        drivetrainMotorsController = new MotorController(hardwareMap, drivetrainMotors, true);
+        drivetrainMotorsController = new MotorController(hardwareMap, drivetrainMotors, 15);
 
         drivetrainMotorsController.setDirection(drivetrainMotors[0],DcMotorSimple.Direction.REVERSE);
         drivetrainMotorsController.setDirection(drivetrainMotors[1],DcMotorSimple.Direction.REVERSE);
